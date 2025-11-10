@@ -148,19 +148,26 @@
 
         .back-btn {
             background: transparent;
-            border: 2px solid #333;
-            color: #666;
-            padding: 12px 30px;
-            font-size: 1em;
+            border: 2px solid #666;
+            color: #999;
+            padding: 15px 40px;
+            font-size: 1.1em;
             border-radius: 25px;
             cursor: pointer;
             margin-top: 20px;
             transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
         .back-btn:hover {
             border-color: #fff;
             color: #fff;
+            background: #1a1a1a;
+        }
+
+        .back-btn:active {
+            transform: scale(0.98);
         }
 
         /* Timer Screen */
@@ -275,8 +282,12 @@
             }
 
             .control-btn {
-                padding: 15px 30px;
-                font-size: 1em;
+                padding: 15px 20px;
+                font-size: 0.9em;
+            }
+
+            .timer-controls {
+                flex-wrap: wrap;
             }
         }
 
@@ -325,6 +336,7 @@
                 <div class="timer-sub" id="timerSub"></div>
             </div>
             <div class="timer-controls">
+                <button class="control-btn" onclick="backToSetup()">TERUG</button>
                 <button class="control-btn" onclick="resetTimer()">RESET</button>
                 <button class="control-btn primary" id="startPauseBtn" onclick="toggleTimer()">START</button>
             </div>
@@ -403,10 +415,23 @@
                     setupTitle.textContent = 'FOR TIME SETUP';
                     html = `
                         <div class="setup-group">
-                            <div class="setup-label">Start de stopwatch</div>
+                            <div class="setup-label">Rondes</div>
+                            <div class="setup-controls">
+                                <button class="setup-btn" onclick="adjustValue('rounds', -1)">-</button>
+                                <div class="setup-value" id="rounds">5</div>
+                                <button class="setup-btn" onclick="adjustValue('rounds', 1)">+</button>
+                            </div>
+                        </div>
+                        <div class="setup-group">
+                            <div class="setup-label">Target Tijd (minuten - optioneel)</div>
+                            <div class="setup-controls">
+                                <button class="setup-btn" onclick="adjustValue('targetMinutes', -1)">-</button>
+                                <div class="setup-value" id="targetMinutes">0</div>
+                                <button class="setup-btn" onclick="adjustValue('targetMinutes', 1)">+</button>
+                            </div>
                         </div>
                     `;
-                    workoutSettings = {};
+                    workoutSettings = { rounds: 5, targetMinutes: 0 };
                     break;
                     
                 case 'emom':
@@ -420,23 +445,47 @@
                                 <button class="setup-btn" onclick="adjustValue('minutes', 1)">+</button>
                             </div>
                         </div>
+                        <div class="setup-group">
+                            <div class="setup-label">Work Tijd (seconden per minuut)</div>
+                            <div class="setup-controls">
+                                <button class="setup-btn" onclick="adjustValue('workSeconds', -5)">-</button>
+                                <div class="setup-value" id="workSeconds">40</div>
+                                <button class="setup-btn" onclick="adjustValue('workSeconds', 5)">+</button>
+                            </div>
+                        </div>
                     `;
-                    workoutSettings = { minutes: 10 };
+                    workoutSettings = { minutes: 10, workSeconds: 40 };
                     break;
                     
                 case 'tabata':
                     setupTitle.textContent = 'TABATA SETUP';
                     html = `
                         <div class="setup-group">
-                            <div class="setup-label">Rounds</div>
+                            <div class="setup-label">Rondes</div>
                             <div class="setup-controls">
                                 <button class="setup-btn" onclick="adjustValue('rounds', -1)">-</button>
                                 <div class="setup-value" id="rounds">8</div>
                                 <button class="setup-btn" onclick="adjustValue('rounds', 1)">+</button>
                             </div>
                         </div>
+                        <div class="setup-group">
+                            <div class="setup-label">Work Tijd (seconden)</div>
+                            <div class="setup-controls">
+                                <button class="setup-btn" onclick="adjustValue('workTime', -5)">-</button>
+                                <div class="setup-value" id="workTime">20</div>
+                                <button class="setup-btn" onclick="adjustValue('workTime', 5)">+</button>
+                            </div>
+                        </div>
+                        <div class="setup-group">
+                            <div class="setup-label">Rest Tijd (seconden)</div>
+                            <div class="setup-controls">
+                                <button class="setup-btn" onclick="adjustValue('restTime', -5)">-</button>
+                                <div class="setup-value" id="restTime">10</div>
+                                <button class="setup-btn" onclick="adjustValue('restTime', 5)">+</button>
+                            </div>
+                        </div>
                     `;
-                    workoutSettings = { rounds: 8 };
+                    workoutSettings = { rounds: 8, workTime: 20, restTime: 10 };
                     break;
                     
                 case 'stopwatch':
@@ -462,9 +511,21 @@
         function adjustValue(field, delta) {
             const element = document.getElementById(field);
             let value = parseInt(element.textContent);
-            value = Math.max(1, value + delta);
+            value = Math.max(0, value + delta);
+            
+            // Field specific constraints
+            if (field === 'rounds' && value < 1) value = 1;
             if (field === 'rounds' && value > 30) value = 30;
+            if (field === 'minutes' && value < 1) value = 1;
             if (field === 'minutes' && value > 60) value = 60;
+            if (field === 'workSeconds' && value < 10) value = 10;
+            if (field === 'workSeconds' && value > 55) value = 55;
+            if (field === 'workTime' && value < 5) value = 5;
+            if (field === 'workTime' && value > 60) value = 60;
+            if (field === 'restTime' && value < 5) value = 5;
+            if (field === 'restTime' && value > 60) value = 60;
+            if (field === 'targetMinutes' && value > 60) value = 60;
+            
             element.textContent = value;
             workoutSettings[field] = value;
         }
@@ -517,19 +578,49 @@
                 case 'fortime':
                 case 'stopwatch':
                     mainDisplay.textContent = formatTime(elapsed);
-                    subDisplay.textContent = '';
+                    
+                    if (currentMode === 'fortime') {
+                        let subText = '';
+                        if (workoutSettings.rounds > 0) {
+                            subText = `Round ${currentRound} / ${workoutSettings.rounds}`;
+                        }
+                        if (workoutSettings.targetMinutes > 0) {
+                            const targetSeconds = workoutSettings.targetMinutes * 60;
+                            if (subText) subText += ' | ';
+                            subText += `Target: ${formatTime(targetSeconds)}`;
+                            
+                            if (elapsed > targetSeconds) {
+                                subText += ` (+${formatTime(elapsed - targetSeconds)})`;
+                            }
+                        }
+                        subDisplay.textContent = subText;
+                    } else {
+                        subDisplay.textContent = '';
+                    }
+                    
                     phaseDisplay.textContent = '';
                     progressBar.style.display = 'none';
                     break;
                     
                 case 'emom':
                     const secondsInMinute = elapsed % 60;
+                    const restSeconds = 60 - workoutSettings.workSeconds;
+                    
                     mainDisplay.textContent = formatTime(secondsInMinute);
                     subDisplay.textContent = `Minuut ${currentInterval} / ${workoutSettings.minutes}`;
-                    phaseDisplay.textContent = '';
                     
-                    progressBar.style.display = 'block';
-                    progressFill.style.width = `${(secondsInMinute / 60) * 100}%`;
+                    // Show work/rest phase
+                    if (secondsInMinute < workoutSettings.workSeconds) {
+                        phaseDisplay.textContent = 'WORK';
+                        phaseDisplay.classList.remove('rest');
+                        progressBar.style.display = 'block';
+                        progressFill.style.width = `${(secondsInMinute / workoutSettings.workSeconds) * 100}%`;
+                    } else {
+                        phaseDisplay.textContent = 'REST';
+                        phaseDisplay.classList.add('rest');
+                        progressBar.style.display = 'block';
+                        progressFill.style.width = `${((secondsInMinute - workoutSettings.workSeconds) / restSeconds) * 100}%`;
+                    }
                     
                     if (secondsInMinute === 0 && elapsed > 0 && elapsed < workoutSettings.minutes * 60) {
                         beep(200, 1000);
@@ -543,30 +634,31 @@
                     break;
                     
                 case 'tabata':
-                    const totalTabataTime = (20 + 10) * workoutSettings.rounds;
-                    const timeInCycle = elapsed % 30;
+                    const cycleTime = workoutSettings.workTime + workoutSettings.restTime;
+                    const totalTabataTime = cycleTime * workoutSettings.rounds;
+                    const timeInCycle = elapsed % cycleTime;
                     
-                    if (timeInCycle < 20) {
+                    if (timeInCycle < workoutSettings.workTime) {
                         isWorkPhase = true;
-                        mainDisplay.textContent = formatTime(20 - timeInCycle);
+                        mainDisplay.textContent = formatTime(workoutSettings.workTime - timeInCycle);
                         phaseDisplay.textContent = 'WORK';
                         phaseDisplay.classList.remove('rest');
                         progressBar.style.display = 'block';
-                        progressFill.style.width = `${(timeInCycle / 20) * 100}%`;
+                        progressFill.style.width = `${(timeInCycle / workoutSettings.workTime) * 100}%`;
                     } else {
                         if (isWorkPhase) {
                             beep(200, 600);
                             if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
                         }
                         isWorkPhase = false;
-                        mainDisplay.textContent = formatTime(30 - timeInCycle);
+                        mainDisplay.textContent = formatTime(cycleTime - timeInCycle);
                         phaseDisplay.textContent = 'REST';
                         phaseDisplay.classList.add('rest');
                         progressBar.style.display = 'block';
-                        progressFill.style.width = `${((timeInCycle - 20) / 10) * 100}%`;
+                        progressFill.style.width = `${((timeInCycle - workoutSettings.workTime) / workoutSettings.restTime) * 100}%`;
                     }
                     
-                    currentRound = Math.floor(elapsed / 30) + 1;
+                    currentRound = Math.floor(elapsed / cycleTime) + 1;
                     subDisplay.textContent = `Round ${Math.min(currentRound, workoutSettings.rounds)} / ${workoutSettings.rounds}`;
                     
                     if (elapsed >= totalTabataTime && isRunning) {
@@ -624,6 +716,20 @@
             currentInterval = 1;
             isWorkPhase = true;
             updateTimerDisplay();
+        }
+
+        function backToSetup() {
+            if (isRunning) {
+                if (!confirm('Workout is bezig. Weet je zeker dat je terug wilt?')) {
+                    return;
+                }
+            }
+            pauseTimer();
+            elapsed = 0;
+            currentRound = 1;
+            currentInterval = 1;
+            isWorkPhase = true;
+            showSetupScreen();
         }
 
         // Prevent screen from sleeping
