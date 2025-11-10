@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Workout Timer</title>
+    <title>Workout Timer ⚡</title>
     <style>
         * {
             margin: 0;
@@ -11,36 +11,104 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --dark-green: #00904c;
+            --light-green: #aed136;
+            --black: #000000;
+            --dark-gray: #1a1a1a;
+            --mid-gray: #333333;
+            --light-gray: #666666;
+            --white: #ffffff;
+        }
+
         body {
-            background-color: #000;
-            color: #fff;
+            background: linear-gradient(135deg, var(--black) 0%, var(--dark-gray) 100%);
+            color: var(--white);
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background elements */
+        .bg-circle {
+            position: fixed;
+            border-radius: 50%;
+            opacity: 0.03;
+            z-index: 0;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .bg-circle-1 {
+            width: 300px;
+            height: 300px;
+            background: var(--dark-green);
+            top: -150px;
+            left: -150px;
+            animation-delay: 0s;
+        }
+
+        .bg-circle-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--light-green);
+            bottom: -200px;
+            right: -200px;
+            animation-delay: 7s;
+        }
+
+        .bg-circle-3 {
+            width: 250px;
+            height: 250px;
+            background: var(--dark-green);
+            top: 50%;
+            right: -125px;
+            animation-delay: 14s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, 30px) scale(1.1); }
+            50% { transform: translate(-20px, 50px) scale(0.9); }
+            75% { transform: translate(40px, -30px) scale(1.05); }
         }
 
         .container {
             width: 100%;
             max-width: 600px;
+            position: relative;
+            z-index: 1;
         }
 
         .screen {
             display: none;
+            animation: fadeIn 0.4s ease;
         }
 
         .screen.active {
             display: block;
         }
 
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         h1 {
             text-align: center;
-            font-size: 2em;
+            font-size: 2.2em;
             margin-bottom: 30px;
-            font-weight: 300;
-            letter-spacing: 2px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, var(--light-green) 0%, var(--dark-green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(174, 209, 54, 0.3);
         }
 
         /* Mode Selection */
@@ -52,27 +120,51 @@
         }
 
         .mode-btn {
-            background: #1a1a1a;
-            border: 2px solid #333;
-            color: #fff;
+            background: linear-gradient(135deg, var(--dark-gray) 0%, var(--mid-gray) 100%);
+            border: 2px solid var(--mid-gray);
+            color: var(--white);
             padding: 40px 20px;
             font-size: 1.3em;
-            font-weight: 600;
-            border-radius: 12px;
+            font-weight: 700;
+            border-radius: 20px;
             cursor: pointer;
             transition: all 0.3s;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(174, 209, 54, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .mode-btn:hover::before {
+            left: 100%;
         }
 
         .mode-btn:hover {
-            background: #2a2a2a;
-            border-color: #fff;
-            transform: translateY(-2px);
+            background: linear-gradient(135deg, var(--dark-green) 0%, #007a3d 100%);
+            border-color: var(--light-green);
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 30px rgba(0, 144, 76, 0.4);
         }
 
         .mode-btn:active {
-            transform: translateY(0);
+            transform: translateY(-2px) scale(1);
+        }
+
+        .mode-emoji {
+            display: block;
+            font-size: 2em;
+            margin-bottom: 10px;
         }
 
         /* Setup Screen */
@@ -81,75 +173,111 @@
         }
 
         .setup-group {
-            margin: 30px 0;
+            margin: 40px 0;
+            background: var(--dark-gray);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--mid-gray);
+            transition: all 0.3s;
+        }
+
+        .setup-group:hover {
+            border-color: var(--dark-green);
+            box-shadow: 0 5px 20px rgba(0, 144, 76, 0.2);
         }
 
         .setup-label {
-            font-size: 1.2em;
-            margin-bottom: 15px;
-            color: #aaa;
+            font-size: 1em;
+            margin-bottom: 20px;
+            color: var(--light-green);
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 2px;
+            font-weight: 600;
         }
 
         .setup-controls {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 20px;
+            gap: 30px;
         }
 
         .setup-value {
-            font-size: 3em;
-            font-weight: 300;
+            font-size: 3.5em;
+            font-weight: 700;
             min-width: 150px;
+            color: var(--white);
+            text-shadow: 0 0 20px rgba(174, 209, 54, 0.3);
         }
 
         .setup-btn {
-            background: #1a1a1a;
-            border: 2px solid #333;
-            color: #fff;
-            width: 60px;
-            height: 60px;
-            font-size: 2em;
+            background: linear-gradient(135deg, var(--dark-green) 0%, #007a3d 100%);
+            border: 2px solid var(--dark-green);
+            color: var(--white);
+            width: 70px;
+            height: 70px;
+            font-size: 2.5em;
             border-radius: 50%;
             cursor: pointer;
             transition: all 0.2s;
+            box-shadow: 0 5px 15px rgba(0, 144, 76, 0.3);
+            font-weight: 700;
         }
 
         .setup-btn:hover {
-            background: #2a2a2a;
-            border-color: #fff;
+            background: linear-gradient(135deg, var(--light-green) 0%, var(--dark-green) 100%);
+            transform: scale(1.15) rotate(5deg);
+            box-shadow: 0 8px 25px rgba(174, 209, 54, 0.4);
         }
 
         .setup-btn:active {
-            transform: scale(0.95);
+            transform: scale(1.05) rotate(0deg);
         }
 
         .start-workout-btn {
-            background: #fff;
-            color: #000;
+            background: linear-gradient(135deg, var(--light-green) 0%, var(--dark-green) 100%);
+            color: var(--black);
             border: none;
-            padding: 20px 60px;
-            font-size: 1.5em;
-            font-weight: 700;
+            padding: 25px 70px;
+            font-size: 1.6em;
+            font-weight: 800;
             border-radius: 50px;
             cursor: pointer;
             margin-top: 40px;
             transition: all 0.3s;
             text-transform: uppercase;
-            letter-spacing: 2px;
+            letter-spacing: 3px;
+            box-shadow: 0 10px 30px rgba(174, 209, 54, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-workout-btn::before {
+            content: '💪';
+            position: absolute;
+            left: 20px;
+            font-size: 1.2em;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
         }
 
         .start-workout-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+            transform: scale(1.08);
+            box-shadow: 0 15px 40px rgba(174, 209, 54, 0.6);
+        }
+
+        .start-workout-btn:active {
+            transform: scale(1.02);
         }
 
         .back-btn {
             background: transparent;
-            border: 2px solid #666;
-            color: #999;
+            border: 2px solid var(--light-gray);
+            color: var(--light-gray);
             padding: 15px 40px;
             font-size: 1.1em;
             border-radius: 25px;
@@ -161,9 +289,10 @@
         }
 
         .back-btn:hover {
-            border-color: #fff;
-            color: #fff;
-            background: #1a1a1a;
+            border-color: var(--light-green);
+            color: var(--light-green);
+            background: rgba(174, 209, 54, 0.1);
+            transform: translateX(-5px);
         }
 
         .back-btn:active {
@@ -177,52 +306,75 @@
         }
 
         .timer-mode-label {
-            font-size: 1.5em;
-            color: #666;
+            font-size: 1.3em;
+            color: var(--light-green);
             margin-bottom: 20px;
             text-transform: uppercase;
-            letter-spacing: 3px;
+            letter-spacing: 4px;
+            font-weight: 700;
         }
 
         .timer-main {
             font-size: 8em;
-            font-weight: 300;
+            font-weight: 700;
             line-height: 1;
             margin: 30px 0;
             font-variant-numeric: tabular-nums;
+            background: linear-gradient(135deg, var(--white) 0%, var(--light-green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 50px rgba(174, 209, 54, 0.5);
+            filter: drop-shadow(0 0 30px rgba(174, 209, 54, 0.3));
         }
 
         .timer-sub {
-            font-size: 2em;
-            color: #666;
+            font-size: 1.8em;
+            color: var(--light-gray);
             margin-top: 20px;
+            font-weight: 600;
         }
 
         .timer-phase {
             font-size: 2.5em;
-            color: #4a4;
+            color: var(--dark-green);
             margin: 20px 0;
             text-transform: uppercase;
-            letter-spacing: 2px;
+            letter-spacing: 3px;
+            font-weight: 800;
+            animation: phaseGlow 2s infinite;
+        }
+
+        @keyframes phaseGlow {
+            0%, 100% { opacity: 1; text-shadow: 0 0 20px var(--dark-green); }
+            50% { opacity: 0.8; text-shadow: 0 0 40px var(--dark-green); }
         }
 
         .timer-phase.rest {
-            color: #a44;
+            color: #ff6b6b;
+            animation: phaseGlowRest 2s infinite;
+        }
+
+        @keyframes phaseGlowRest {
+            0%, 100% { opacity: 1; text-shadow: 0 0 20px #ff6b6b; }
+            50% { opacity: 0.8; text-shadow: 0 0 40px #ff6b6b; }
         }
 
         .progress-bar {
             width: 100%;
-            height: 6px;
-            background: #1a1a1a;
-            border-radius: 3px;
+            height: 8px;
+            background: var(--dark-gray);
+            border-radius: 10px;
             overflow: hidden;
             margin: 30px 0;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
         }
 
         .progress-fill {
             height: 100%;
-            background: #fff;
+            background: linear-gradient(90deg, var(--dark-green) 0%, var(--light-green) 100%);
             transition: width 0.3s ease;
+            box-shadow: 0 0 15px var(--light-green);
         }
 
         .timer-controls {
@@ -230,43 +382,75 @@
             justify-content: center;
             gap: 15px;
             margin-top: 40px;
+            flex-wrap: wrap;
         }
 
         .control-btn {
-            background: #1a1a1a;
-            border: 2px solid #333;
-            color: #fff;
-            padding: 18px 45px;
+            background: linear-gradient(135deg, var(--dark-gray) 0%, var(--mid-gray) 100%);
+            border: 2px solid var(--mid-gray);
+            color: var(--white);
+            padding: 20px 40px;
             font-size: 1.2em;
-            font-weight: 600;
+            font-weight: 700;
             border-radius: 50px;
             cursor: pointer;
             transition: all 0.2s;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 2px;
         }
 
         .control-btn:hover {
-            background: #2a2a2a;
-            border-color: #fff;
+            background: linear-gradient(135deg, var(--mid-gray) 0%, var(--light-gray) 100%);
+            border-color: var(--light-green);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(174, 209, 54, 0.3);
         }
 
         .control-btn.primary {
-            background: #fff;
-            color: #000;
+            background: linear-gradient(135deg, var(--light-green) 0%, var(--dark-green) 100%);
+            color: var(--black);
+            font-weight: 800;
+            border: none;
         }
 
         .control-btn.primary:hover {
-            transform: scale(1.05);
-            box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+            transform: translateY(-3px) scale(1.08);
+            box-shadow: 0 10px 30px rgba(174, 209, 54, 0.5);
         }
 
         .control-btn:active {
-            transform: scale(0.98);
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        /* Celebration particles */
+        .particle {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--light-green);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: particle-fall 3s ease-out forwards;
+            z-index: 1000;
+        }
+
+        @keyframes particle-fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
         }
 
         /* Responsive */
         @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
             .timer-main {
                 font-size: 5em;
             }
@@ -276,45 +460,87 @@
                 font-size: 1.1em;
             }
 
+            .mode-emoji {
+                font-size: 1.5em;
+            }
+
             .setup-value {
                 font-size: 2.5em;
                 min-width: 120px;
             }
 
-            .control-btn {
-                padding: 15px 20px;
-                font-size: 0.9em;
+            .setup-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 2em;
             }
 
-            .timer-controls {
-                flex-wrap: wrap;
+            .control-btn {
+                padding: 15px 25px;
+                font-size: 1em;
+            }
+
+            .start-workout-btn {
+                padding: 20px 50px;
+                font-size: 1.3em;
             }
         }
 
         /* Animations */
         @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(0.98); }
         }
 
         .timer-main.pulsing {
             animation: pulse 1s infinite;
         }
+
+        /* Fire emoji animation for motivation */
+        .fire-emoji {
+            display: inline-block;
+            animation: fire 0.5s infinite alternate;
+        }
+
+        @keyframes fire {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-5px); }
+        }
     </style>
 </head>
 <body>
+    <!-- Animated background circles -->
+    <div class="bg-circle bg-circle-1"></div>
+    <div class="bg-circle bg-circle-2"></div>
+    <div class="bg-circle bg-circle-3"></div>
+
     <div class="container">
         <!-- Mode Selection Screen -->
         <div id="modeScreen" class="screen active">
-            <h1>WORKOUT TIMER</h1>
+            <h1>WORKOUT TIMER ⚡</h1>
             <div class="mode-grid">
-                <button class="mode-btn" onclick="selectMode('amrap')">AMRAP</button>
-                <button class="mode-btn" onclick="selectMode('fortime')">FOR TIME</button>
-                <button class="mode-btn" onclick="selectMode('emom')">EMOM</button>
-                <button class="mode-btn" onclick="selectMode('tabata')">TABATA</button>
+                <button class="mode-btn" onclick="selectMode('amrap')">
+                    <span class="mode-emoji">🔥</span>
+                    AMRAP
+                </button>
+                <button class="mode-btn" onclick="selectMode('fortime')">
+                    <span class="mode-emoji">⏱️</span>
+                    FOR TIME
+                </button>
+                <button class="mode-btn" onclick="selectMode('emom')">
+                    <span class="mode-emoji">⚡</span>
+                    EMOM
+                </button>
+                <button class="mode-btn" onclick="selectMode('tabata')">
+                    <span class="mode-emoji">💪</span>
+                    TABATA
+                </button>
             </div>
             <div class="mode-grid" style="grid-template-columns: 1fr;">
-                <button class="mode-btn" onclick="selectMode('stopwatch')">STOPWATCH</button>
+                <button class="mode-btn" onclick="selectMode('stopwatch')">
+                    <span class="mode-emoji">⏰</span>
+                    STOPWATCH
+                </button>
             </div>
         </div>
 
@@ -336,9 +562,9 @@
                 <div class="timer-sub" id="timerSub"></div>
             </div>
             <div class="timer-controls">
-                <button class="control-btn" onclick="backToSetup()">TERUG</button>
-                <button class="control-btn" onclick="resetTimer()">RESET</button>
-                <button class="control-btn primary" id="startPauseBtn" onclick="toggleTimer()">START</button>
+                <button class="control-btn" onclick="backToSetup()">← TERUG</button>
+                <button class="control-btn" onclick="resetTimer()">🔄 RESET</button>
+                <button class="control-btn primary" id="startPauseBtn" onclick="toggleTimer()">▶️ START</button>
             </div>
         </div>
     </div>
@@ -379,6 +605,22 @@
             oscillator.stop(audioContext.currentTime + duration / 1000);
         }
 
+        // Celebration particles
+        function celebrate() {
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.left = Math.random() * window.innerWidth + 'px';
+                    particle.style.top = '-10px';
+                    particle.style.background = Math.random() > 0.5 ? '#aed136' : '#00904c';
+                    document.body.appendChild(particle);
+                    
+                    setTimeout(() => particle.remove(), 3000);
+                }, i * 50);
+            }
+        }
+
         function showScreen(screenId) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById(screenId).classList.add('active');
@@ -397,10 +639,10 @@
             
             switch(currentMode) {
                 case 'amrap':
-                    setupTitle.textContent = 'AMRAP SETUP';
+                    setupTitle.textContent = '🔥 AMRAP SETUP';
                     html = `
                         <div class="setup-group">
-                            <div class="setup-label">Minuten</div>
+                            <div class="setup-label">⏱️ Minuten</div>
                             <div class="setup-controls">
                                 <button class="setup-btn" onclick="adjustValue('minutes', -1)">-</button>
                                 <div class="setup-value" id="minutes">10</div>
@@ -412,10 +654,10 @@
                     break;
                     
                 case 'fortime':
-                    setupTitle.textContent = 'FOR TIME SETUP';
+                    setupTitle.textContent = '⏱️ FOR TIME SETUP';
                     html = `
                         <div class="setup-group">
-                            <div class="setup-label">Rondes</div>
+                            <div class="setup-label">🔄 Rondes</div>
                             <div class="setup-controls">
                                 <button class="setup-btn" onclick="adjustValue('rounds', -1)">-</button>
                                 <div class="setup-value" id="rounds">5</div>
@@ -423,7 +665,7 @@
                             </div>
                         </div>
                         <div class="setup-group">
-                            <div class="setup-label">Target Tijd (minuten - optioneel)</div>
+                            <div class="setup-label">🎯 Target Tijd (min - optioneel)</div>
                             <div class="setup-controls">
                                 <button class="setup-btn" onclick="adjustValue('targetMinutes', -1)">-</button>
                                 <div class="setup-value" id="targetMinutes">0</div>
@@ -435,10 +677,10 @@
                     break;
                     
                 case 'emom':
-                    setupTitle.textContent = 'EMOM SETUP';
+                    setupTitle.textContent = '⚡ EMOM SETUP';
                     html = `
                         <div class="setup-group">
-                            <div class="setup-label">Minuten</div>
+                            <div class="setup-label">⏱️ Minuten</div>
                             <div class="setup-controls">
                                 <button class="setup-btn" onclick="adjustValue('minutes', -1)">-</button>
                                 <div class="setup-value" id="minutes">10</div>
@@ -446,7 +688,7 @@
                             </div>
                         </div>
                         <div class="setup-group">
-                            <div class="setup-label">Work Tijd (seconden per minuut)</div>
+                            <div class="setup-label">💪 Work Tijd (sec per minuut)</div>
                             <div class="setup-controls">
                                 <button class="setup-btn" onclick="adjustValue('workSeconds', -5)">-</button>
                                 <div class="setup-value" id="workSeconds">40</div>
@@ -458,10 +700,10 @@
                     break;
                     
                 case 'tabata':
-                    setupTitle.textContent = 'TABATA SETUP';
+                    setupTitle.textContent = '💪 TABATA SETUP';
                     html = `
                         <div class="setup-group">
-                            <div class="setup-label">Rondes</div>
+                            <div class="setup-label">🔄 Rondes</div>
                             <div class="setup-controls">
                                 <button class="setup-btn" onclick="adjustValue('rounds', -1)">-</button>
                                 <div class="setup-value" id="rounds">8</div>
@@ -469,7 +711,7 @@
                             </div>
                         </div>
                         <div class="setup-group">
-                            <div class="setup-label">Work Tijd (seconden)</div>
+                            <div class="setup-label">💪 Work Tijd (seconden)</div>
                             <div class="setup-controls">
                                 <button class="setup-btn" onclick="adjustValue('workTime', -5)">-</button>
                                 <div class="setup-value" id="workTime">20</div>
@@ -477,7 +719,7 @@
                             </div>
                         </div>
                         <div class="setup-group">
-                            <div class="setup-label">Rest Tijd (seconden)</div>
+                            <div class="setup-label">😮‍💨 Rest Tijd (seconden)</div>
                             <div class="setup-controls">
                                 <button class="setup-btn" onclick="adjustValue('restTime', -5)">-</button>
                                 <div class="setup-value" id="restTime">10</div>
@@ -489,10 +731,11 @@
                     break;
                     
                 case 'stopwatch':
-                    setupTitle.textContent = 'STOPWATCH';
+                    setupTitle.textContent = '⏰ STOPWATCH';
                     html = `
                         <div class="setup-group">
-                            <div class="setup-label">Vrije stopwatch</div>
+                            <div class="setup-label">⏱️ Vrije stopwatch</div>
+                            <p style="color: #aed136; font-size: 1.2em; margin-top: 20px;">Klaar om te starten! 🚀</p>
                         </div>
                     `;
                     workoutSettings = {};
@@ -500,8 +743,8 @@
             }
             
             html += `
-                <button class="start-workout-btn" onclick="startWorkout()">START</button>
-                <button class="back-btn" onclick="showScreen('modeScreen')">Terug</button>
+                <button class="start-workout-btn" onclick="startWorkout()">LET'S GO!</button>
+                <button class="back-btn" onclick="showScreen('modeScreen')">← Terug</button>
             `;
             
             setupContent.innerHTML = html;
@@ -537,8 +780,17 @@
             isWorkPhase = true;
             isRunning = false;
             
-            document.getElementById('timerModeLabel').textContent = currentMode.toUpperCase();
-            document.getElementById('startPauseBtn').textContent = 'START';
+            let modeLabel = currentMode.toUpperCase();
+            const emojis = {
+                'amrap': '🔥',
+                'fortime': '⏱️',
+                'emom': '⚡',
+                'tabata': '💪',
+                'stopwatch': '⏰'
+            };
+            
+            document.getElementById('timerModeLabel').textContent = `${emojis[currentMode]} ${modeLabel}`;
+            document.getElementById('startPauseBtn').innerHTML = '▶️ START';
             
             showScreen('timerScreen');
             updateTimerDisplay();
@@ -560,7 +812,7 @@
             switch(currentMode) {
                 case 'amrap':
                     mainDisplay.textContent = formatTime(elapsed);
-                    subDisplay.textContent = `ROUND ${currentRound}`;
+                    subDisplay.innerHTML = `<span class="fire-emoji">🔥</span> ROUND ${currentRound}`;
                     phaseDisplay.textContent = '';
                     
                     const totalSeconds = workoutSettings.minutes * 60;
@@ -571,6 +823,7 @@
                     
                     if (remaining <= 0 && isRunning) {
                         pauseTimer();
+                        celebrate();
                         beep(500, 1000);
                     }
                     break;
@@ -582,20 +835,20 @@
                     if (currentMode === 'fortime') {
                         let subText = '';
                         if (workoutSettings.rounds > 0) {
-                            subText = `Round ${currentRound} / ${workoutSettings.rounds}`;
+                            subText = `🔄 Round ${currentRound} / ${workoutSettings.rounds}`;
                         }
                         if (workoutSettings.targetMinutes > 0) {
                             const targetSeconds = workoutSettings.targetMinutes * 60;
                             if (subText) subText += ' | ';
-                            subText += `Target: ${formatTime(targetSeconds)}`;
+                            subText += `🎯 Target: ${formatTime(targetSeconds)}`;
                             
                             if (elapsed > targetSeconds) {
                                 subText += ` (+${formatTime(elapsed - targetSeconds)})`;
                             }
                         }
-                        subDisplay.textContent = subText;
+                        subDisplay.innerHTML = subText;
                     } else {
-                        subDisplay.textContent = '';
+                        subDisplay.innerHTML = '<span class="fire-emoji">⏰</span>';
                     }
                     
                     phaseDisplay.textContent = '';
@@ -607,16 +860,16 @@
                     const restSeconds = 60 - workoutSettings.workSeconds;
                     
                     mainDisplay.textContent = formatTime(secondsInMinute);
-                    subDisplay.textContent = `Minuut ${currentInterval} / ${workoutSettings.minutes}`;
+                    subDisplay.innerHTML = `⚡ Minuut ${currentInterval} / ${workoutSettings.minutes}`;
                     
                     // Show work/rest phase
                     if (secondsInMinute < workoutSettings.workSeconds) {
-                        phaseDisplay.textContent = 'WORK';
+                        phaseDisplay.innerHTML = '<span class="fire-emoji">💪</span> WORK';
                         phaseDisplay.classList.remove('rest');
                         progressBar.style.display = 'block';
                         progressFill.style.width = `${(secondsInMinute / workoutSettings.workSeconds) * 100}%`;
                     } else {
-                        phaseDisplay.textContent = 'REST';
+                        phaseDisplay.innerHTML = '😮‍💨 REST';
                         phaseDisplay.classList.add('rest');
                         progressBar.style.display = 'block';
                         progressFill.style.width = `${((secondsInMinute - workoutSettings.workSeconds) / restSeconds) * 100}%`;
@@ -629,6 +882,7 @@
                     
                     if (elapsed >= workoutSettings.minutes * 60 && isRunning) {
                         pauseTimer();
+                        celebrate();
                         beep(500, 1000);
                     }
                     break;
@@ -641,7 +895,7 @@
                     if (timeInCycle < workoutSettings.workTime) {
                         isWorkPhase = true;
                         mainDisplay.textContent = formatTime(workoutSettings.workTime - timeInCycle);
-                        phaseDisplay.textContent = 'WORK';
+                        phaseDisplay.innerHTML = '<span class="fire-emoji">💪</span> WORK';
                         phaseDisplay.classList.remove('rest');
                         progressBar.style.display = 'block';
                         progressFill.style.width = `${(timeInCycle / workoutSettings.workTime) * 100}%`;
@@ -652,17 +906,18 @@
                         }
                         isWorkPhase = false;
                         mainDisplay.textContent = formatTime(cycleTime - timeInCycle);
-                        phaseDisplay.textContent = 'REST';
+                        phaseDisplay.innerHTML = '😮‍💨 REST';
                         phaseDisplay.classList.add('rest');
                         progressBar.style.display = 'block';
                         progressFill.style.width = `${((timeInCycle - workoutSettings.workTime) / workoutSettings.restTime) * 100}%`;
                     }
                     
                     currentRound = Math.floor(elapsed / cycleTime) + 1;
-                    subDisplay.textContent = `Round ${Math.min(currentRound, workoutSettings.rounds)} / ${workoutSettings.rounds}`;
+                    subDisplay.innerHTML = `💪 Round ${Math.min(currentRound, workoutSettings.rounds)} / ${workoutSettings.rounds}`;
                     
                     if (elapsed >= totalTabataTime && isRunning) {
                         pauseTimer();
+                        celebrate();
                         beep(500, 1000);
                     }
                     
@@ -685,7 +940,7 @@
 
         function startTimer() {
             isRunning = true;
-            document.getElementById('startPauseBtn').textContent = 'PAUZE';
+            document.getElementById('startPauseBtn').innerHTML = '⏸️ PAUZE';
             document.getElementById('timerMain').classList.remove('pulsing');
             
             timerInterval = setInterval(() => {
@@ -705,7 +960,7 @@
 
         function pauseTimer() {
             isRunning = false;
-            document.getElementById('startPauseBtn').textContent = 'START';
+            document.getElementById('startPauseBtn').innerHTML = '▶️ START';
             clearInterval(timerInterval);
         }
 
@@ -720,7 +975,7 @@
 
         function backToSetup() {
             if (isRunning) {
-                if (!confirm('Workout is bezig. Weet je zeker dat je terug wilt?')) {
+                if (!confirm('Workout is bezig. Weet je zeker dat je terug wilt? 🤔')) {
                     return;
                 }
             }
